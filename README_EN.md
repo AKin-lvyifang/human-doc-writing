@@ -56,6 +56,23 @@ Examples use Codex syntax; in Claude Code replace `$human-doc-writing` with `/hu
 
 What it does not do: full fiction or scripts; inventing data, features, real people's words, or user reviews; UI microcopy (buttons, errors), which should follow your product's UI copy guidelines.
 
+## Style library and self-improvement
+
+The Chinese README has the full walkthrough, including the same material written in four voices (explainer, commentary, narrative, essay) and a before/after de-AI example. In short:
+
+| Kind | Content | Path (inside the skill directory) |
+|---|---|---|
+| Built-in recipes | 10 genre cards, style selection, craft notes, story structure, AI-tone table | `references/` |
+| Your style profiles | Writing choices learned from your samples; several per genre | `user/portraits/<genre>/<name>.md` |
+| Your anti-patterns | Writing you dislike, with better alternatives | `user/anti-patterns/<genre>/<name>.md` |
+| Your preferences | Cross-genre rules you asked it to remember | `user/preferences.md` |
+| Your voice samples | A few paragraphs you wrote yourself, for calibrating voice | `user/voice-samples.md` |
+| History | Backups made before any profile is replaced or removed | `user/history/` |
+
+The skill directory is `~/.claude/skills/human-doc-writing/` for Claude Code and `~/.codex/skills/human-doc-writing/` for Codex. Personal files under `user/` are git-ignored and never shipped. Keep `user/` when upgrading.
+
+Self-improvement loop: it writes with your current profiles, you give feedback, it distills the feedback into "choice → effect on the reader → when it applies", saves it (good writing to a profile, bad writing to an anti-pattern, cross-genre rules to preferences), and uses it automatically next time. It is a recursive self-improvement (RSI) loop with two guardrails: nothing is saved unless you explicitly say "learn", "remember", or "add this to the profile", and every change is backed up so you can roll back.
+
 ## What's new in 2.2.0
 
 | Addition | What it does | Applies to |
