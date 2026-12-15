@@ -12,6 +12,7 @@
 | `product-doc` | 了解产品如何工作，判断是否适合自己 | [产品文档](types/product-doc.md) |
 | `how-to` | 完成操作、解决故障并确认结果 | [教程](types/how-to.md) |
 | `prd` | 对需求范围、行为规则和验收形成一致理解 | [PRD](types/prd.md) |
+| `business-review` | 判断一段时间做成了什么、值多少、哪里没做好、下阶段投入什么 | [业务复盘](types/business-review.md) |
 | `github-readme` | 在仓库首页判断项目，并找到上手路径 | [README](types/github-readme.md) |
 | `github-release` | 理解某版本的真实变化、影响和升级动作 | [发布说明](types/github-release.md) |
 | `commentary` | 评估观点，理解作者判断的依据与取舍 | [观点评论](types/commentary.md) |
@@ -21,6 +22,8 @@
 同一材料可以有不同写法。解释行业变化的机制用 `explainer`，判断它值得支持与否用 `commentary`；写一段经历的变化用 `narrative`，从经历延伸观察和感受用 `essay`。选择由文章主要任务决定，不由有没有故事或第一人称决定。
 
 `README.md`、Release、PRD 等明确交付形式通常直接对应同名文体。混合文档以主要任务选卡，只有确实承担另一任务的部分才补读对应卡，例如产品说明书的操作部分补读 `how-to`。多个交付物分别选型，并统一事实和术语。
+
+产品界面上的文字（标题、按钮、状态、提示、空状态、报错）和说明书章节标题不按本 Skill 写，改用项目自己的界面文案规范；没有规范时按简短、直接、与界面动作一致的原则写。
 
 完整小说、虚构故事、对白与剧本不在本 Skill 默认范围内；这类明确创作请求按当前可用的专门写作能力处理，不把纪实卡套给虚构作品。
 

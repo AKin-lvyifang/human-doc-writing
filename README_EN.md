@@ -2,47 +2,70 @@
 
 English | [简体中文](README.md)
 
-A Chinese writing and editing skill for Codex, currently **2.1.0**. It chooses genre and voice from the material, audience, and occasion. Use it for articles, product documentation, tutorials, PRDs, READMEs, and release notes, or teach it your writing preferences through sample texts.
+A Chinese writing and editing skill, currently **2.2.0**, for Codex, Claude Code, and other agents that load skills. Give it your material and say who will read it; it picks the genre and voice. It handles WeChat articles, PRDs, tutorials, READMEs, release notes, and business reviews, and it can learn your style from sample texts.
 
-A notice should make arrangements easy to find. A character sketch can linger on a detail. A commentary needs a clear basis for its judgment. This skill brings those reader needs into the selection of material, structure, pacing, and language, using literary expression where it serves the piece.
-
-## Get started
+## Install
 
 On macOS or Linux:
 
 ```bash
+# Codex (installs to ${CODEX_HOME:-$HOME/.codex}/skills/human-doc-writing)
 curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/main/install.sh | bash
-```
 
-The script installs from `main` to `${CODEX_HOME:-$HOME/.codex}/skills/human-doc-writing` by default. Installation requires Bash, `curl`, and `tar`. The skill's helper scripts use the Python 3 standard library, with no third-party Python packages. You can inspect [install.sh](install.sh) first.
+# Claude Code
+curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/main/install.sh \
+  | bash -s -- --dest "$HOME/.claude/skills"
 
-If the destination already exists, the installer stops without overwriting it. Existing users should follow the upgrade steps below. After installation, start a new Codex task, confirm that `human-doc-writing` appears in the skill list, and provide your material:
-
-```text
-$human-doc-writing
-Write a Chinese WeChat commentary of about 800 characters from this material
-for general readers. Make the judgment clear and measured. Choose a suitable
-voice from the material and return the article directly.
-```
-
-For a custom skills directory:
-
-```bash
+# Any other agent: point --dest at its skills directory
 curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/main/install.sh \
   | bash -s -- --dest "$HOME/.agents/skills"
 ```
 
-For a fixed version or manual installation, download `human-doc-writing-2.1.0.zip` and `SHA256SUMS.txt` from the [v2.1.0 release](https://github.com/AKin-lvyifang/human-doc-writing/releases/tag/v2.1.0). The extracted skill is at `human-doc-writing-2.1.0/human-doc-writing/`, containing `SKILL.md`. Place that inner directory in your skills directory. Install the skill subdirectory, not the entire repository.
+Requires Bash, `curl`, and `tar`. Helper scripts use only the Python 3 standard library. You can read [install.sh](install.sh) first. The installer stops if a directory with the same name already exists; see "Upgrade from an earlier version" below.
 
-## What's new in 2.1.0: less AI tone
+For a fixed version or manual install, download a package from [Releases](https://github.com/AKin-lvyifang/human-doc-writing/releases) and place its inner `human-doc-writing/` directory (the one containing `SKILL.md`) in your skills directory. Do not install the whole repository as a skill.
 
-2.0.0 replaced many hard rules with case-by-case judgment, and drafts still tended to drift back to the model's default voice. 2.1.0 adds three things:
+Start a new session afterwards and check that `human-doc-writing` appears in the skill list.
 
-- **AI-tone table** ([`references/ai-tone-table.md`](human-doc-writing/references/ai-tone-table.md)): 21 common patterns, such as "not X but Y", triple parallelism, aphorism endings, self-answered questions, abstract nouns as subjects, and cramming several topics into one paragraph, each with a rewrite direction. It applies to every genre by default and is relaxed only when the user explicitly asks for a pattern.
-- **A mandatory de-AI pass before delivery**: scan against the table, rewrite the five most AI-sounding sentences, then check paragraph density. "It already looks fine" is no longer a reason to skip it.
-- **User voice samples**: put a few passages you wrote yourself in `user/voice-samples.md` to calibrate voice. The public package ships no one's samples and works without the file.
+## How to use it
 
-In two local blind comparisons (one WeChat article, one personal essay), the author picked the 2.1.0 draft both times. The sample is small and only shows a direction.
+| Method | Codex | Claude Code |
+|---|---|---|
+| Invoke by name | Start the message with `$human-doc-writing` | Type `/human-doc-writing` |
+| Natural trigger | Just ask: "write a WeChat article", "revise this PRD" | Same |
+
+Natural triggering depends on the agent and can miss; invoke by name when it matters.
+
+A good request covers four things: **material** (facts, data, drafts, links), **reader** (boss, users, developers, general readers), **purpose** (publish, review meeting, repo homepage), and **limits** (length, what to keep, what not to write). You can leave the voice to the skill. When the request is clear it writes directly; when material is clearly missing it asks one or two key questions first.
+
+### Examples
+
+Examples use Codex syntax; in Claude Code replace `$human-doc-writing` with `/human-doc-writing`. Prompts are in Chinese because the skill writes Chinese.
+
+| Scenario | Prompt |
+|---|---|
+| WeChat article | `$human-doc-writing` 这是我用 *** 搭笔记系统的过程记录。写一篇公众号给刚开始折腾笔记工具的人看，1500 字左右，要有踩坑经历，别写成教程。 |
+| PRD | `$human-doc-writing` 根据这份会议纪要写 PRD：*** 页面加一个 *** 功能。读者是开发和测试，写清范围、交互规则、异常和验收标准，没定的列成待确认。 |
+| Business review (new in 2.2.0) | `$human-doc-writing` 这是 Q3 的指标表和项目清单，写季度复盘给部门负责人看。没达标的指标和失败的实验也要写。 |
+| README | `$human-doc-writing` 给这个仓库写 README，让第一次来的开发者 30 秒内知道它是干什么的、怎么装、怎么跑最小例子。 |
+| Release notes | `$human-doc-writing` 根据 v1.3.0 到 v1.4.0 的提交记录写 Release Notes，只写用户看得到的变化，不兼容改动单独列升级步骤。 |
+| Tutorial | `$human-doc-writing` 写一篇教程：怎么在 Mac 上配置 ***。读者没用过命令行，每步写清做完应该看到什么、出错怎么办。 |
+| Edit one paragraph | `$human-doc-writing` 只改第二段，让第一次接触这个产品的人能读懂，其他段落不动。 |
+| Remove AI tone | `$human-doc-writing` 这篇是 AI 写的初稿，读起来很假，帮我去掉 AI 腔，意思不变。 |
+| Learn a style | `$human-doc-writing` 学习这篇人物稿怎样选细节、安排节奏，保存为 narrative 类型下的 warm-observation 画像。 |
+
+What it does not do: full fiction or scripts; inventing data, features, real people's words, or user reviews; UI microcopy (buttons, errors), which should follow your product's UI copy guidelines.
+
+## What's new in 2.2.0
+
+| Addition | What it does | Applies to |
+|---|---|---|
+| [Structure and checks](human-doc-writing/references/story-structure.md) | One-sentence spine before writing; paragraphs connect by "but" or "so", never "and then"; five checks after the first draft | Articles, commentary, social posts, video scripts |
+| [Business review genre](human-doc-writing/references/types/business-review.md) | Headline results first, metrics with baselines, status separated, failures reported, next-period goals verifiable | QBRs, quarterly/annual reviews |
+| Plausible dramatization (see [material gate](human-doc-writing/references/material-gate.md)) | Creative pieces may add plausible personal details and feelings, flagged for the user to confirm; never data, features, real people's actions, titles, or reviews | Articles, scripts, social posts; not PRDs or tutorials |
+| AI-tone rule #22 | No "let me start with the conclusion" announcements; the linter flags them too | All genres |
+
+The 2.1.0 AI-tone table, mandatory de-AI pass, and optional voice samples remain.
 
 ## How the skill approaches writing
 
@@ -50,7 +73,7 @@ In two local blind comparisons (one WeChat article, one personal essay), the aut
 
 The skill first considers what the reader needs to understand, feel, or accomplish, then chooses how to express it. WeChat, Xiaohongshu, Zhihu, and blogs provide a reading context; they do not prescribe one voice.
 
-Nine substantive genres are included:
+Ten substantive genres are included:
 
 | Genre | Focus |
 |---|---|
@@ -58,6 +81,7 @@ Nine substantive genres are included:
 | Product documentation | Purpose, capability boundaries, and getting started |
 | Tutorial | Prerequisites, steps, signs of success, and troubleshooting |
 | PRD | Goals, scope, behavior, and acceptance criteria |
+| Business review | Results with baselines, what fell short, verifiable next goals |
 | GitHub README | Project purpose, a short path to use, and limitations |
 | GitHub release | User-visible changes, compatibility, and upgrade steps |
 | Commentary | Judgment, evidence, tradeoffs, and limits |
@@ -139,9 +163,9 @@ python3 scripts/lint_ai_style.py /absolute/path/article.md --strict
 **Back up the entire old skill and preserve its complete `user/` directory.**
 
 1. Copy the current `human-doc-writing` directory to a backup location outside the directories searched for skills. Keep this complete copy for recovery.
-2. Download and extract the [v2.1.0 release package](https://github.com/AKin-lvyifang/human-doc-writing/releases/tag/v2.1.0), checking the download against the attached `SHA256SUMS.txt`.
-3. Open the extracted `human-doc-writing-2.1.0/human-doc-writing/` directory and replace all public files and directories in the old skill, including `SKILL.md`, `VERSION`, `references/`, `scripts/`, `agents/`, and `tests/`. The sole exception is the complete existing `user/`, including preferences, profiles, the index, and history. Do not overwrite it with the package's user directory.
-4. Start a new Codex task, confirm that the skill is available, and check that your existing profiles can still be listed.
+2. Download and extract the latest package from [Releases](https://github.com/AKin-lvyifang/human-doc-writing/releases) (verify with `SHA256SUMS.txt` when provided), or clone the `main` branch.
+3. Open its `human-doc-writing/` subdirectory and replace all public files and directories in the old skill, including `SKILL.md`, `VERSION`, `references/`, `scripts/`, `agents/`, and `tests/`. The sole exception is the complete existing `user/`, including preferences, profiles, the index, and history. Do not overwrite it with the package's user directory.
+4. Start a new session, confirm that the skill is available, and check that your existing profiles can still be listed.
 
 The installer does not perform in-place upgrades. The public package includes no active personal profiles. Without a profile, the skill uses genre cards and general writing guidance directly.
 
@@ -153,7 +177,7 @@ The installer does not perform in-place upgrades. The public package includes no
 - [Profile template](templates/portrait-template.md) and [profile example](templates/portrait-example.md)
 - [Brief clarification when needed](templates/brief-template.md)
 
-The [historical evaluation notes](docs/evaluation.md) and [paired historical samples](examples/evaluation/README.md) document experiments and corrections in earlier versions. Those scores, drafts, and checks are evidence about old versions. They do not establish the writing quality of 2.0.0 or show that it is better for every subject.
+The [historical evaluation notes](docs/evaluation.md) and [paired historical samples](examples/evaluation/README.md) document experiments and corrections in earlier versions. Those scores, drafts, and checks are evidence about old versions. They do not establish the writing quality of 2.x or show that it is better for every subject.
 
 ## Origin and license
 

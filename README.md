@@ -2,46 +2,157 @@
 
 [English](README_EN.md) | 简体中文
 
-面向 Codex 的中文写作与编辑 Skill，当前版本 **2.1.0**。根据材料、读者和场合选择文体与文风，写文章、产品文档、教程、PRD、README 和发布说明，也能从样文学习个人写作偏好。
+一个中文写作与编辑 Skill，当前版本 **2.2.0**，Codex 和 Claude Code 都能用。你给材料、说清给谁看，它来判断该写成什么文体、用什么文风：公众号文章、PRD、教程、README、发布说明、业务复盘都行，也能照着你的样文学你的写法。
 
-一份通知需要让人迅速找到安排，人物小品可以在细节处停留，评论需要讲清判断依据。这个 Skill 把这些阅读需要带进取材、结构、节奏和语言选择，让文学表达用在合适的地方。
+一份通知要让人马上找到安排，一篇人物稿可以在细节处停一停，一篇评论得讲清判断的依据。这个 Skill 把这些阅读需要带进取材、结构、节奏和用词，交稿前还会自己过一遍 AI 腔。
 
-## 开始使用
+## 安装
 
-macOS 或 Linux 用户可以运行：
+macOS 或 Linux，一行命令：
 
 ```bash
+# Codex（默认装到 ${CODEX_HOME:-$HOME/.codex}/skills/human-doc-writing）
 curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/main/install.sh | bash
-```
 
-脚本从 `main` 安装，默认位置是 `${CODEX_HOME:-$HOME/.codex}/skills/human-doc-writing`。需要 Bash、`curl` 和 `tar`；Skill 的辅助脚本使用 Python 3 标准库，无需安装第三方 Python 包。可以先查看 [install.sh](install.sh)。
+# Claude Code
+curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/main/install.sh \
+  | bash -s -- --dest "$HOME/.claude/skills"
 
-已有同名目录时，安装脚本会停止，不覆盖旧文件。已有用户请按下方升级说明处理。安装后新开一个 Codex 任务，确认 Skill 列表中出现 `human-doc-writing`，然后直接提供材料：
-
-```text
-$human-doc-writing
-根据这份材料写一篇面向普通读者的公众号短评，约 800 字。
-判断清楚、有分寸，文风由你根据材料选择，直接交正文。
-```
-
-安装到自定义 Skills 目录：
-
-```bash
+# 其他 Agent：换成它的 Skills 目录
 curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/main/install.sh \
   | bash -s -- --dest "$HOME/.agents/skills"
 ```
 
-需要固定版本或手动安装时，到 [v2.1.0 Release](https://github.com/AKin-lvyifang/human-doc-writing/releases/tag/v2.1.0) 下载 `human-doc-writing-2.1.0.zip` 和 `SHA256SUMS.txt`。解压后的 Skill 位于 `human-doc-writing-2.1.0/human-doc-writing/`，其中包含 `SKILL.md`。将这个内层目录放入你的 Skills 目录；不要把整个仓库目录当作 Skill 安装。
+需要 Bash、`curl` 和 `tar`。辅助脚本只用 Python 3 标准库，不用另装包。装之前可以先看一眼 [install.sh](install.sh)。目标位置已有同名目录时脚本会停下，不覆盖旧文件；升级见文末「从旧版升级」。
 
-## 2.1.0 更新：少一点 AI 腔
+想固定版本或手动装，到 [Releases](https://github.com/AKin-lvyifang/human-doc-writing/releases) 下载压缩包，把里面的 `human-doc-writing/` 子目录（含 `SKILL.md` 的那层）放进 Skills 目录。不要把整个仓库当成 Skill 装。
 
-2.0.0 把很多硬规则换成了“按场合判断”，实际写出来仍容易落回模型习惯的腔调。2.1.0 补了三件事：
+装完新开一个会话，Skill 列表里能看到 `human-doc-writing` 就成了。
 
-- **AI 腔对照表**（[`references/ai-tone-table.md`](human-doc-writing/references/ai-tone-table.md)）：21 条常见写法，如“不是 X，而是 Y”、三连排比、金句收尾、设问自答、抽象名词当主语、把几件事塞进一个大段，每条附改写方向。对所有文体默认生效，用户明确要求某种写法时才放开。
-- **交稿前必做一轮去 AI 腔改写**：按对照表扫全文，再挑出最像 AI 的 5 句逐句重写，最后检查段落密度。不再允许“自觉没问题”就跳过。
-- **用户原话样本**：可在 `user/voice-samples.md` 放几段自己亲手写的文字，写作时用来校准语感。公开包不含任何人的样本，没有这个文件时照常工作。
+## 怎么用
 
-本地两轮新旧盲比（一篇公众号、一篇随笔）中，作者两次都选了 2.1.0 的稿子。样本很小，只能说明方向。
+### 三种叫法
+
+| 方式 | Codex | Claude Code |
+|---|---|---|
+| 点名调用 | 消息开头写 `$human-doc-writing` | 输入 `/human-doc-writing` |
+| 自然触发 | 直接说“帮我写一篇公众号”“改改这份 PRD” | 同左 |
+| 指定文件 | 附上材料文件或贴原文，说清读者和用途 | 同左 |
+
+自然触发靠 Agent 自己判断，偶尔会漏。要确保生效，就点名调用。
+
+### 一条好需求包含什么
+
+不用写长提示词，说清这四样就够：
+
+1. **材料**：事实、数据、草稿、聊天记录、链接，贴进来或给文件路径。
+2. **给谁看**：老板、用户、开发、普通读者。
+3. **拿去干什么**：发公众号、过评审、放仓库首页、周会汇报。
+4. **限制**：字数、必须保留的内容、不能写的东西。
+
+文风可以不说，Skill 会按文体和场合挑。要求清楚时它直接写，不会先发一张确认卡让你选风格。材料明显不够时，它会先问一两个关键问题。
+
+### 例子
+
+下面的例子 Codex 用 `$human-doc-writing` 开头，Claude Code 换成 `/human-doc-writing`。
+
+**1. 公众号文章**
+
+```text
+$human-doc-writing
+这是我这两周用 *** 搭笔记系统的过程记录（附件）。
+写一篇公众号，给刚开始折腾笔记工具的人看，1500 字左右。
+要有我自己踩坑的经历，别写成教程。
+```
+
+它会按评论/纪实的写法起稿，开头先写“本来以为、结果、所以”的落差，段落之间靠因果推进。材料里没写的犹豫和情绪细节，它可以合理补写，但会标出来请你确认，数据和功能一律不编。
+
+**2. PRD**
+
+```text
+$human-doc-writing
+根据这份会议纪要写一份 PRD：*** 页面加一个 *** 功能。
+读者是开发和测试，要写清范围、交互规则、异常情况和验收标准。
+纪要里没定的地方列成待确认，不要自己补。
+```
+
+**3. 业务复盘（2.2.0 新增）**
+
+```text
+$human-doc-writing
+这是 Q3 的指标表和项目清单。帮我写季度复盘，给部门负责人看。
+没达标的指标和失败的实验也要写，别藏。
+```
+
+它会把整体完成度和最重要的增量放最前面，指标写清口径和对比基线，实验写显著性，已推全、实验中、已回退分开标。
+
+**4. GitHub README**
+
+```text
+$human-doc-writing
+给这个仓库写 README。读者是第一次点进来的开发者，
+要让他 30 秒内知道这是干什么的、怎么装、跑一个最小例子。
+```
+
+**5. 发布说明**
+
+```text
+$human-doc-writing
+根据 v1.3.0 到 v1.4.0 的提交记录写 Release Notes。
+只写用户看得到的变化，有不兼容改动要单独列出升级步骤。
+```
+
+**6. 教程**
+
+```text
+$human-doc-writing
+写一篇教程：怎么在 Mac 上配置 ***。
+读者完全没用过命令行，每一步要说清做完应该看到什么，出错了怎么办。
+```
+
+**7. 只改一段**
+
+```text
+$human-doc-writing
+只改第二段，让第一次接触这个产品的人能读懂。
+其他段落一个字都别动，不要加原稿没有的功能。
+```
+
+**8. 去 AI 腔**
+
+```text
+$human-doc-writing
+这篇是 AI 写的初稿，读起来很假。帮我去掉 AI 腔，意思不变。
+```
+
+它会对照内置的 [AI 腔对照表](human-doc-writing/references/ai-tone-table.md)（22 条，比如“不是 X 而是 Y”、三连排比、金句收尾、开头写“先说结论”）扫全文，再挑出最像 AI 的 5 句逐句重写。
+
+**9. 学你的写法**
+
+```text
+$human-doc-writing
+学习这篇人物稿怎样选细节、安排节奏，保存为 narrative 类型下的
+warm-observation 画像。保留已有画像，不替换默认写法。
+```
+
+只想这一次借鉴、不保存，就说“本次参考这种写法，不保存画像”。也可以在 `user/voice-samples.md` 放几段你亲手写的文字，写作时用来校准语感。
+
+### 它不做什么
+
+- 不写完整小说、虚构故事、剧本。
+- 不编数据、产品没有的功能、真实人物的言行和用户评价。
+- 产品界面上的按钮、提示、报错文案不归它管，按你项目的界面文案规范写。
+
+## 2.2.0 更新
+
+| 新增 | 做什么 | 适用 |
+|---|---|---|
+| [结构写法与检查](human-doc-writing/references/story-structure.md) | 写前一句话定主线；段与段之间只接“但是”或“所以”，能接“然后”的就改或删；初稿写完过五条检查 | 文章、评论、公众号、小红书、口播稿 |
+| [业务复盘文体](human-doc-writing/references/types/business-review.md) | 结论先行、指标有口径、状态分开、负面结果照写、下阶段目标可验收 | QBR、季度/年度复盘、述职 |
+| 合理演绎边界（见 [材料与篇幅](human-doc-writing/references/material-gate.md)） | 创作内容里允许补合乎常理的经历细节和情绪，交稿时标出来请你确认；数据、功能、真人言行、头衔、用户评价不能编 | 公众号、口播、小红书；PRD 和教程不适用 |
+| AI 腔第 22 条 | 不写“先说结论”“结论先行”这类宣告，直接写结论；检查器同步加了这条提醒 | 所有文体 |
+
+2.1.0 加入的 AI 腔对照表、交稿前强制去 AI 腔改写、用户原话样本继续保留。
 
 ## 怎样写作
 
@@ -49,7 +160,7 @@ curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/mai
 
 先判断读者需要理解什么、感受什么或完成什么，再选择表达方式。公众号、小红书、知乎和博客提供阅读场合，不再单独决定文章的声音。
 
-内置九种实质文体：
+内置十种实质文体：
 
 | 文体 | 重点 |
 |---|---|
@@ -57,6 +168,7 @@ curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/mai
 | 产品文档 | 产品用途、能力边界与上手路径 |
 | 教程 | 前置条件、操作步骤、成功标志与故障处理 |
 | PRD | 目标、范围、行为规则与验收标准 |
+| 业务复盘 | 成绩与口径、没做好的部分、下阶段可验收目标 |
 | GitHub README | 项目用途、最短上手路径与使用限制 |
 | GitHub Release | 用户可见变化、兼容性与升级动作 |
 | 观点评论 | 判断、依据、取舍与结论边界 |
@@ -77,45 +189,18 @@ curl -fsSL https://raw.githubusercontent.com/AKin-lvyifang/human-doc-writing/mai
 
 编辑先保留有效的观察、声音与表达，再修理解断点、事实越界、无效重复和失去分寸的修辞。按具体问题回改，不规定固定终审遍数。段落可以承担理解、叙事、感受或阅读停顿，不要求每段都新增事实。
 
-## 写作、改稿与画像学习
+## 画像管理
 
-写作时提供材料、读者、用途和必要限制即可，普通文风选择可以交给 Skill。
+一篇完整、可读的样文就能建立画像。画像记录“创作选择 → 读者效果 → 适用条件”，不把原作者的身份、经历、观点或独特句子带进新稿。只有明确说“学习、记住、保存”时才长期保存。同一文体可以有多份具名画像，写作时挑最匹配的一份；当前明确要求永远优先。
 
-**局部改稿：**
-
-```text
-$human-doc-writing
-只改第二段，让第一次接触这个产品的人能读懂。
-保留其余文字，不添加原稿没有的功能。
-```
-
-**只在本次借鉴：**
-
-```text
-$human-doc-writing
-分析这篇随笔的叙述距离和节奏，本次改稿参考这种写法，不保存画像。
-```
-
-**保存一种写法：**
-
-```text
-$human-doc-writing
-学习这篇人物稿怎样选择细节、安排节奏，保存为 narrative 类型下的
-warm-observation 画像。保留已有画像，不替换默认写法。
-```
-
-一篇完整、可读的样文即可建立画像。画像记录“创作选择 → 读者效果 → 适用条件”，不把原作者的身份、经历、观点或独特句子带入新稿。只分析或本次参考时，不保存长期偏好；明确要求学习、记住或更新时才保存。
-
-同一文体可以保留多份具名画像，写作时选择最匹配的一份。旧平台画像与默认画像继续可读，但只在声明的文体、用途和场合匹配时使用。当前明确要求优先，不能把一次反馈变成所有文章的禁令。
-
-在已安装的 Skill 目录中，也可查看画像：
+在已安装的 Skill 目录里查看画像：
 
 ```bash
 python3 scripts/portrait_store.py list
 python3 scripts/portrait_store.py show --type narrative --name warm-observation
 ```
 
-第二条命令适用于已保存该画像的情况。具名画像存于 `user/portraits/<type_id>/<name>.md`，反例存于 `user/anti-patterns/<type_id>/<name>.md`；旧默认画像路径继续兼容。替换或移除画像前会保留备份，具体用法见 [画像学习](human-doc-writing/references/portrait-ingestion.md)。
+具名画像存在 `user/portraits/<type_id>/<name>.md`，反例存在 `user/anti-patterns/<type_id>/<name>.md`。替换或移除前会自动备份，详见 [画像学习](human-doc-writing/references/portrait-ingestion.md)。
 
 ## 检查器能做什么
 
@@ -136,9 +221,9 @@ python3 scripts/lint_ai_style.py /absolute/path/article.md --strict
 **先备份整个旧 Skill，完整保留原有 `user/`。**
 
 1. 将当前 `human-doc-writing` 目录备份到 Skills 搜索目录之外，保留可恢复的完整副本。
-2. 下载并解压 [v2.1.0 发布包](https://github.com/AKin-lvyifang/human-doc-writing/releases/tag/v2.1.0)，用附件 `SHA256SUMS.txt` 核对下载文件。
-3. 打开解压后的 `human-doc-writing-2.1.0/human-doc-writing/`，替换旧 Skill 的所有公开文件与目录，包括 `SKILL.md`、`VERSION`、`references/`、`scripts/`、`agents/` 和 `tests/`。唯一保留的是原 `user/` 全部内容，包括偏好、画像、索引和历史；不要用发布包的用户目录覆盖它。
-4. 新开一个 Codex 任务，确认 Skill 可用，并查看原画像是否仍能列出。
+2. 从 [Releases](https://github.com/AKin-lvyifang/human-doc-writing/releases) 下载并解压最新发布包（有 `SHA256SUMS.txt` 时用它核对），或直接克隆本仓库 `main` 分支。
+3. 打开其中的 `human-doc-writing/` 子目录，替换旧 Skill 的所有公开文件与目录，包括 `SKILL.md`、`VERSION`、`references/`、`scripts/`、`agents/` 和 `tests/`。唯一保留的是原 `user/` 全部内容，包括偏好、画像、索引和历史；不要用发布包的用户目录覆盖它。
+4. 新开一个会话，确认 Skill 可用，并查看原画像是否仍能列出。
 
 安装脚本不提供原地升级。公开包不预装任何人的个人画像；没有画像时，直接使用文体卡和通用创作指导。
 
@@ -150,7 +235,7 @@ python3 scripts/lint_ai_style.py /absolute/path/article.md --strict
 - [画像模板](templates/portrait-template.md)与[画像示例](templates/portrait-example.md)
 - [必要时的简短澄清](templates/brief-template.md)
 
-[历史评测说明](docs/evaluation.md)与[历史对照样稿](examples/evaluation/README.md)保留了早期版本的探索和纠偏。那些评分、样稿和检查结果属于旧版证据，不能证明 2.0.0 的写作效果，也不能据此声称新版在所有题材上更好。
+[历史评测说明](docs/evaluation.md)与[历史对照样稿](examples/evaluation/README.md)保留了早期版本的探索和纠偏。那些评分、样稿和检查结果属于旧版证据，不能证明 2.x 的写作效果，也不能据此声称新版在所有题材上更好。
 
 ## 来源与许可
 
