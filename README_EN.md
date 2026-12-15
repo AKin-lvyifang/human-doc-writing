@@ -40,7 +40,7 @@ A good request covers four things: **material** (facts, data, drafts, links), **
 
 ### Examples
 
-Examples use Codex syntax; in Claude Code replace `$human-doc-writing` with `/human-doc-writing`. Prompts are in Chinese because the skill writes Chinese.
+Examples use Codex syntax; in Claude Code replace `$human-doc-writing` with `/human-doc-writing`. Prompts are in Chinese because the skill writes Chinese. `***` is a placeholder for your own product, feature, or tool name. The Chinese README explains, step by step, what the skill does with each prompt.
 
 | Scenario | Prompt |
 |---|---|
