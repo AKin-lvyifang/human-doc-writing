@@ -42,7 +42,7 @@ python3 scripts/portrait_store.py show --type essay --name warm-observation
 - 写作时按当前任务选择最相关的一份画像；其他画像仅在有明确补充作用时取其局部经验。具体优先级遵循主 Skill 的当前请求和偏好规则。
 - `list` 只读扫描并显示路径；`save` 和 `reset` 更新索引。`reset` 只移除指定画像，先留备份；移除具名画像后，默认及其他写法仍可选。恢复时把备份作为 `--profile` 保存到原类型和名称。
 
-支持的文体类型为 `explainer`、`product-doc`、`how-to`、`prd`、`github-readme`、`github-release`、`commentary`、`narrative`、`essay`。`wechat-article`、`xiaohongshu`、`social-article` 保留兼容。名称使用小写英文字母、数字和连接各段的连字符。
+支持的文体类型为 `explainer`、`product-doc`、`how-to`、`prd`、`business-review`、`github-readme`、`github-release`、`commentary`、`narrative`、`essay`。`wechat-article`、`xiaohongshu`、`social-article` 保留兼容。名称使用小写英文字母、数字和连接各段的连字符。
 
 ## 材料边界与完成标准
 

@@ -49,6 +49,23 @@ class PortraitStoreTests(unittest.TestCase):
             for path in self.user.rglob("*") if path.is_file()
         }
 
+    def test_all_type_cards_can_be_managed(self):
+        cards = {path.stem for path in (store.skill_root() / "references" / "types").glob("*.md")}
+        self.assertTrue(cards)
+        self.assertEqual(cards.difference(store.TYPE_NAMES), set())
+
+    def test_business_review_can_be_saved_shown_reset_and_restored(self):
+        args = ("--type", "business-review")
+        content = "# 季度复盘\n\n先写本季目标，再核对实际结果。\n"
+        self.save(content, type_id="business-review")
+        self.assertIn("业务复盘", self.command("list")[1])
+        self.assertEqual(self.command("show", *args)[1].strip(), content.strip())
+        self.command("reset", *args)
+        self.assertEqual(self.command("show", *args)[0], 1)
+        backup, = (self.user / "history").glob("business-review-positive-*.md")
+        self.command("save", *args, "--profile", str(backup))
+        self.assertEqual(self.command("show", *args)[1].strip(), content.strip())
+
     def test_multiple_voices_keep_default_and_negative_independent(self):
         self.save("# 默认\n- 来源：旧画像\n")
         self.save("# 温厚观察\n", "warm-observation")

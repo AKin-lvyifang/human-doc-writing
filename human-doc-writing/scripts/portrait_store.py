@@ -20,6 +20,7 @@ TYPE_NAMES = {
     "product-doc": "产品文档",
     "how-to": "教程/帮助文档",
     "prd": "PRD",
+    "business-review": "业务复盘",
     "github-readme": "GitHub README",
     "github-release": "GitHub Release/CHANGELOG",
     "wechat-article": "公众号文章",
@@ -236,8 +237,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     save = sub.add_parser("save", help="保存画像；同名更新前备份，不影响其他写法")
-    save.add_argument("--type", required=True, choices=sorted(TYPE_NAMES))
-    save.add_argument("--kind", choices=sorted(KIND_DIRS), default="positive")
+    save.add_argument("--type", required=True, choices=sorted(TYPE_NAMES), help="文体编号")
+    save.add_argument("--kind", choices=sorted(KIND_DIRS), default="positive", help="正向画像 positive（默认）或反例 negative")
     save.add_argument("--name", help="可选写法名称，如 warm-observation；省略时保存类型默认画像")
     save.add_argument("--profile", required=True, help="待保存的 Markdown 画像文件")
     save.set_defaults(func=cmd_save)
@@ -246,14 +247,14 @@ def build_parser() -> argparse.ArgumentParser:
     list_cmd.set_defaults(func=cmd_list)
 
     show = sub.add_parser("show", help="显示一份当前画像")
-    show.add_argument("--type", required=True, choices=sorted(TYPE_NAMES))
-    show.add_argument("--kind", choices=sorted(KIND_DIRS), default="positive")
+    show.add_argument("--type", required=True, choices=sorted(TYPE_NAMES), help="文体编号")
+    show.add_argument("--kind", choices=sorted(KIND_DIRS), default="positive", help="正向画像 positive（默认）或反例 negative")
     show.add_argument("--name", help="具名画像；省略时显示类型默认画像")
     show.set_defaults(func=cmd_show)
 
     reset = sub.add_parser("reset", help="移除当前画像并保留历史备份")
-    reset.add_argument("--type", required=True, choices=sorted(TYPE_NAMES))
-    reset.add_argument("--kind", choices=sorted(KIND_DIRS), default="positive")
+    reset.add_argument("--type", required=True, choices=sorted(TYPE_NAMES), help="文体编号")
+    reset.add_argument("--kind", choices=sorted(KIND_DIRS), default="positive", help="正向画像 positive（默认）或反例 negative")
     reset.add_argument("--name", help="只移除这一具名画像；省略时只移除类型默认画像")
     reset.set_defaults(func=cmd_reset)
 

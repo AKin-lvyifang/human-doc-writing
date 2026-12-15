@@ -2,7 +2,7 @@
 
 English | [简体中文](README.md)
 
-A Chinese writing and editing skill, currently **2.2.0**, for Codex, Claude Code, and other agents that load skills. Give it your material and say who will read it; it picks the genre and voice. It handles WeChat articles, PRDs, tutorials, READMEs, release notes, and business reviews, and it can learn your style from sample texts.
+A Chinese writing and editing skill, currently **3.0.0**, for Codex, Claude Code, and other agents that load skills. Give it your material and say who will read it; it picks the genre and voice. It handles WeChat articles, PRDs, tutorials, READMEs, release notes, and business reviews, and it can learn your style from sample texts.
 
 ## Install
 
@@ -71,7 +71,20 @@ The Chinese README has the full walkthrough, including the same material written
 
 The skill directory is `~/.claude/skills/human-doc-writing/` for Claude Code and `~/.codex/skills/human-doc-writing/` for Codex. Personal files under `user/` are git-ignored and never shipped. Keep `user/` when upgrading.
 
-Self-improvement loop: it writes with your current profiles, you give feedback, it distills the feedback into "choice → effect on the reader → when it applies", saves it (good writing to a profile, bad writing to an anti-pattern, cross-genre rules to preferences), and uses it automatically next time. It is a recursive self-improvement (RSI) loop with two guardrails: nothing is saved unless you explicitly say "learn", "remember", or "add this to the profile", and every change is backed up so you can roll back.
+Self-improvement loop: it writes with your current profiles, you give feedback, it distills the feedback into "choice → effect on the reader → when it applies", saves it (good writing to a profile, bad writing to an anti-pattern, cross-genre rules to preferences), and uses it automatically next time. Style profiles are saved only when you explicitly say "learn" or "remember". Small writing habits (ordering, presentation, banned wording) are learned automatically from your feedback since 3.0.0: tried once, enabled after you approve, and revocable one by one. It is a recursive self-improvement (RSI) loop with guardrails.
+
+## What's new in 3.0.0
+
+| Addition | What it does |
+|---|---|
+| Director + recipe library | `SKILL.md` only runs the workflow. How to write lives in the [library index](human-doc-writing/references/README.md): three lookup tables for genre recipes, structure and presentation, and delivery targets |
+| Pre-writing alignment | Vague request: it asks up to 3 multiple-choice questions. Clear request: it shows a one-screen confirmation card (its understanding, recipe choices, outline, missing material) and writes after you say OK. No recipe for this kind of piece: it researches well-regarded examples online and builds a provisional recipe first. Say "just write it" to skip |
+| Presentation rules | When to use tables, steps, lists, diagrams, or HTML. Headings must say what the section covers, one bolded key sentence per section, quoted speech in blockquotes, clean list items |
+| Delivery recipes | Local Markdown and Lark/Feishu docs: how to write, read back, and verify |
+| Automatic learning | You correct a piece of writing once; the next similar draft tries it once; it is enabled only after you approve ("good", "ok" count); three approvals make it durable; "undo that one" revokes a single rule. Only ordering, presentation, and banned wording are learned. Facts, numbers, and business rules never carry over. Records stay on your machine in `user/学习记录/` |
+| Tighter dramatization | In creative pieces it may add only your own feelings and thoughts, never details of what happened, and lists every addition for you to confirm |
+
+Behavior change when upgrading: new pieces and major rewrites now start with a confirmation card.
 
 ## What's new in 2.2.0
 

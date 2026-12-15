@@ -516,9 +516,10 @@ def add_pattern_signals(
     source: str,
     prose: str,
     warnings: list[str],
+    rules: tuple[Rule, ...] = COMMON_RULES,
 ) -> int:
     score = 0
-    for rule in COMMON_RULES:
+    for rule in rules:
         matches = list(rule.pattern.finditer(prose))
         if len(matches) < rule.threshold:
             continue
@@ -531,7 +532,7 @@ def add_pattern_signals(
 
 
 def check(
-    path: Path, profile: str, min_han: Optional[int] = None
+    path: Path, profile: str, min_han: Optional[int] = None, learned: tuple[Rule, ...] = ()
 ) -> tuple[int, int, list[str], list[str]]:
     source = path.read_text(encoding="utf-8")
     prose = mask_non_prose(source)
@@ -540,7 +541,7 @@ def check(
         for match in PROCESS_MARKERS.finditer(mask_code(source))
     ]
     warnings: list[str] = []
-    score = add_pattern_signals(source, prose, warnings)
+    score = add_pattern_signals(source, prose, warnings, COMMON_RULES + learned)
 
     total_han = han_count(prose)
     if min_han is not None and total_han < min_han:
@@ -848,6 +849,8 @@ def main() -> int:
         help="文档契约允许的最低汉字数；只在材料已经足够时使用",
     )
     parser.add_argument("--strict", action="store_true", help="仅内部过程残留或显式最低篇幅未满足时返回 1；风格提醒不阻断")
+    parser.add_argument("--learned", help="检查已启用或本稿已登记试用的禁用措辞，编号用逗号分隔，如 r-0001,r-0002。仅提醒")
+    parser.add_argument("--doc", help="本稿匿名编号。检查试用措辞时须先用 used 登记，并在这里填同一稿号")
     args = parser.parse_args()
 
     if args.min_han is not None and args.min_han <= 0:
@@ -858,12 +861,27 @@ def main() -> int:
         return 2
 
     try:
-        total_han, score, failures, warnings = check(args.path, args.profile, args.min_han)
+        learned = ()
+        notices = []
+        if args.learned:
+            from learning_store import learned_wording
+
+            ids = [rid.strip() for rid in args.learned.split(",")]
+            selected, notices = learned_wording(ids, args.doc)
+            learned = tuple(
+                Rule(f"个人写法 {item['id']}", re.compile(item["pattern"]), 0, 1, item["action"])
+                for item in selected
+            )
+        total_han, score, failures, warnings = check(args.path, args.profile, args.min_han, learned)
+        warnings.extend(notices)
     except UnicodeDecodeError:
         print("文件必须是 UTF-8 编码。", file=sys.stderr)
         return 2
     except OSError as exc:
         print(f"无法读取文件：{exc}", file=sys.stderr)
+        return 2
+    except ValueError as exc:
+        print(f"无法读取学习记录：{exc}", file=sys.stderr)
         return 2
 
     print(f"{args.path}: profile={args.profile}，汉字数={total_han}，提示分={score}，阻断项={len(failures)}")
